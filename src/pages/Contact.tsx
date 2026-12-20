@@ -73,12 +73,15 @@ export default function Contact() {
 
             <div className="card p-6">
               <h2 className="text-lg font-bold">Call or WhatsApp</h2>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                {site.phones.map((p, i) => (
-                  <a key={p} href={`tel:${site.phoneLinks[i]}`} className="btn-ghost w-full">
-                    <Phone size={18} aria-hidden="true" /> {p}
-                  </a>
-                ))}
+              <div className="mt-4 grid gap-3">
+                {site.phones.map((p, i) =>
+                  // The contact person's number is already shown in the card above, so don't repeat it.
+                  p === site.contactPerson.phone ? null : (
+                    <a key={p} href={`tel:${site.phoneLinks[i]}`} className="btn-ghost w-full">
+                      <Phone size={18} aria-hidden="true" /> {p}
+                    </a>
+                  ),
+                )}
               </div>
               <a
                 href={whatsappLink('Hello OPAL Scales, I would like to enquire.')}
