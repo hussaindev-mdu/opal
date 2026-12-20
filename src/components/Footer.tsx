@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
+import { Mail, MapPin, Phone } from 'lucide-react'
+import WhatsAppIcon from './WhatsAppIcon'
 import { site, whatsappLink } from '../data/site'
 import { products } from '../data/products'
 import Logo from './Logo'
@@ -64,7 +65,7 @@ export default function Footer() {
             ))}
             <li>
               <a href={whatsappLink('Hello OPAL Scales, I would like to enquire.')} className="flex min-h-[44px] items-center gap-2 text-white/85 hover:text-opal-yellow" target="_blank" rel="noopener noreferrer">
-                <MessageCircle size={16} aria-hidden="true" /> WhatsApp
+                <WhatsAppIcon size={16} /> WhatsApp
               </a>
             </li>
             <li>

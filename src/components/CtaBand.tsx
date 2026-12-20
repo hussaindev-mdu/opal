@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { MessageCircle, Phone } from 'lucide-react'
+import { Phone } from 'lucide-react'
+import WhatsAppIcon from './WhatsAppIcon'
 import { site, whatsappLink } from '../data/site'
 
 export default function CtaBand({
@@ -24,7 +25,7 @@ export default function CtaBand({
             rel="noopener noreferrer"
             className="btn-ghost border-white/30 bg-transparent text-white hover:bg-white/10"
           >
-            <MessageCircle size={18} aria-hidden="true" /> WhatsApp us
+            <WhatsAppIcon size={18} /> WhatsApp us
           </a>
           <a href={`tel:${site.phoneLinks[0]}`} className="btn-ghost border-white/30 bg-transparent text-white hover:bg-white/10">
             <Phone size={18} aria-hidden="true" /> Call {site.phones[0]}

@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, Check, MessageCircle } from 'lucide-react'
+import { ArrowLeft, Check } from 'lucide-react'
+import WhatsAppIcon from '../components/WhatsAppIcon'
 import { useSEO } from '../hooks/useSEO'
 import { getProduct, getRelated } from '../data/products'
 import { getIndustry } from '../data/industries'
@@ -53,7 +54,7 @@ export default function ProductDetail() {
 
             <div className="flex flex-col gap-3 sm:flex-row">
               <a href={quoteLink} target="_blank" rel="noopener noreferrer" className="btn-primary">
-                <MessageCircle size={18} aria-hidden="true" /> Get a Quote on WhatsApp
+                <WhatsAppIcon size={18} /> Get a Quote on WhatsApp
               </a>
               <Link to="/contact" className="btn-ghost">Send an enquiry</Link>
             </div>
@@ -99,7 +100,7 @@ export default function ProductDetail() {
               Pricing depends on the model, capacity and delivery location. Message us on WhatsApp with your requirement and we will reply with a quote.
             </p>
             <a href={quoteLink} target="_blank" rel="noopener noreferrer" className="btn-primary mt-5 w-full sm:w-auto">
-              <MessageCircle size={18} aria-hidden="true" /> Get a Quote on WhatsApp
+              <WhatsAppIcon size={18} /> Get a Quote on WhatsApp
             </a>
             <Link to="/products" className="mt-4 inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-royal-800 hover:underline">
               <ArrowLeft size={16} aria-hidden="true" /> Back to all products

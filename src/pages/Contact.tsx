@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { Mail, MapPin, MessageCircle, Phone, Send } from 'lucide-react'
+import { Mail, MapPin, Phone, Send } from 'lucide-react'
+import WhatsAppIcon from '../components/WhatsAppIcon'
 import { useSEO } from '../hooks/useSEO'
 import { site, whatsappLink } from '../data/site'
 import { products } from '../data/products'
@@ -72,7 +73,7 @@ export default function Contact() {
                 rel="noopener noreferrer"
                 className="btn-primary mt-3 w-full"
               >
-                <MessageCircle size={18} aria-hidden="true" /> Chat on WhatsApp
+                <WhatsAppIcon size={18} /> Chat on WhatsApp
               </a>
               <a href={`mailto:${site.email}`} className="mt-4 flex min-h-[44px] items-center gap-2 break-all font-semibold text-royal-800 hover:underline">
                 <Mail size={18} aria-hidden="true" /> {site.email}
