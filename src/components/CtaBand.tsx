@@ -11,11 +11,12 @@ export default function CtaBand({
   text?: string
 }) {
   return (
-    <section aria-labelledby="cta-band-title" className="bg-royal-800 text-white">
-      <div className="container-x flex flex-col items-start justify-between gap-6 py-14 md:flex-row md:items-center">
+    <section aria-labelledby="cta-band-title" className="on-dark relative overflow-hidden bg-royal-900 text-white">
+      <div className="grain pointer-events-none absolute inset-0 opacity-[0.06]" aria-hidden="true" />
+      <div className="container-x relative flex flex-col items-start justify-between gap-6 py-16 md:flex-row md:py-20 md:items-center">
         <div className="max-w-2xl">
-          <h2 id="cta-band-title" className="text-2xl font-bold text-white md:text-3xl">{title}</h2>
-          <p className="mt-3 text-white/80">{text}</p>
+          <h2 id="cta-band-title" className="text-3xl font-bold tracking-[-0.03em] text-white md:text-5xl">{title}</h2>
+          <p className="mt-3 text-white/75">{text}</p>
         </div>
         <div className="flex w-full flex-col gap-3 sm:flex-row md:w-auto">
           <Link to="/contact" className="btn-primary">Get a Quote</Link>

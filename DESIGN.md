@@ -60,3 +60,11 @@ Diagnosis of the earlier home page: flat blue fields with no depth, the same car
 - **Stats**: 31 years and 1-year warranty count up on scroll. ISO and Govt. approved are shown as text, not numbers.
 - **Motion**: every scroll and reveal effect is disabled under prefers-reduced-motion. Reduced motion, Save-Data and 2g connections get the poster image.
 - **Frames**: the source sets are 96 JPEG frames each (desktop 1280×720, mobile 1080×1920), in `public/hero/`. WebP was not possible without an encoder on this machine.
+
+## Revision 3: legibility and polish
+- **Headings on dark surfaces**: headings read their colour from `--heading` (default royal blue). Any dark section must carry the `on-dark` class, which sets it to white. A global heading colour previously overrode white text on dark sections and made headings invisible (Home bento, About hero).
+- **One authored motion moment**: the hero. Headline lines rise out of masks on load (CSS, no JS), the rest fades up in sequence, then the frames scrub with scroll. Everything else is quiet feedback: bento cursor-light, nudging arrows, a count-up. No identical fade-and-rise on every section.
+- **Hover**: tiles and rows stay still; a child (arrow, image, light) carries the motion, so the pointer target never moves.
+- **No kickers on Home**: section headings carry themselves. Industries and "Why OPAL" are hairline lists, not repeated icon cards.
+- **Browser surfaces themed**: selection (yellow on royal), thin scrollbar, red caret.
+- **Easing**: exponential ease-out only. No bounce.

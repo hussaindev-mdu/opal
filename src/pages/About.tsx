@@ -18,7 +18,7 @@ export default function About() {
 
   return (
     <>
-      <section className="relative overflow-hidden bg-royal-800 text-white">
+      <section className="on-dark relative overflow-hidden bg-royal-800 text-white">
         <div className="container-x py-14 md:py-20">
           <p className="eyebrow mb-3 text-opal-yellow">About us</p>
           <h1 className="text-4xl font-extrabold leading-tight md:text-5xl">{site.business}</h1>

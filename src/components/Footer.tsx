@@ -7,7 +7,7 @@ import Logo from './Logo'
 
 export default function Footer() {
   return (
-    <footer className="bg-royal-900 text-white">
+    <footer className="on-dark bg-royal-900 text-white">
       <div className="container-x grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-4">
           <Logo />

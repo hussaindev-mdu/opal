@@ -157,12 +157,11 @@ export default function ScrollHero() {
       })
 
       // Timeline length is 1 unit = the whole pinned scroll distance.
-      // Headline: visible on load, lifts slightly 0–15%. Chips slide in 70–100%.
+      // Headline is visible from load (its intro is CSS). Cue fades at the start; chips slide in 70–100%.
       gsap
         .timeline({
           scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: true },
         })
-        .fromTo('[data-hero-headline]', { y: 0 }, { y: -18, duration: 0.15, ease: 'none' }, 0)
         .fromTo('[data-hero-cue]', { opacity: 1 }, { opacity: 0, duration: 0.04, ease: 'none' }, 0.01)
         .fromTo('[data-hero-chip]', { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.26, stagger: 0.02 }, 0.7)
     },
@@ -176,7 +175,7 @@ export default function ScrollHero() {
     <section
       ref={sectionRef}
       aria-label="OPAL Scales introduction"
-      className="relative bg-royal-900 text-white"
+      className="on-dark relative bg-royal-900 text-white"
       style={{ height: posterOnly ? 'auto' : '250vh' }}
     >
       <div ref={stageRef} className="relative h-[100svh] min-h-[600px] w-full overflow-hidden">
@@ -203,16 +202,22 @@ export default function ScrollHero() {
         )}
 
         <div className="container-x relative z-10 flex h-full flex-col justify-end pb-24 md:justify-center md:pb-0">
-          <div className="max-w-xl md:max-w-[34rem]">
-            <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-opal-yellow/40 bg-opal-yellow/10 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-opal-yellow">
+          <div className="max-w-xl md:max-w-[44rem]">
+            <p
+              className="hero-fade mb-6 inline-flex items-center gap-2 rounded-full border border-opal-yellow/40 bg-opal-yellow/10 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-opal-yellow"
+              style={{ animationDelay: '60ms' }}
+            >
               31 years in service · Salem
             </p>
-            <h1 data-hero-headline className="font-display text-[2.6rem] font-extrabold leading-[1.02] tracking-[-0.035em] text-white sm:text-6xl lg:text-[5.25rem]">
-              Weighing for a Better Tomorrow
+            <h1 className="font-display text-[2.6rem] font-extrabold leading-[1.02] tracking-[-0.035em] text-white sm:text-6xl lg:text-[5.25rem]">
+              <span className="hero-line"><span style={{ animationDelay: '140ms' }}>Weighing for a</span></span>{' '}
+              <span className="hero-line"><span style={{ animationDelay: '260ms' }}>Better Tomorrow</span></span>
             </h1>
-            <p className="mt-5 text-lg text-white/85 md:text-xl">Your Partner in Precision Weighing</p>
+            <p className="hero-fade mt-5 text-lg text-white/85 md:text-xl" style={{ animationDelay: '480ms' }}>
+              Your Partner in Precision Weighing
+            </p>
 
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <div className="hero-fade mt-8 flex flex-col gap-3 sm:flex-row" style={{ animationDelay: '600ms' }}>
               <Link to="/contact" className="btn-primary">Get a Quote</Link>
               <Link to="/products" className="btn-ghost border-white/30 bg-transparent text-white hover:bg-white/10">
                 Explore products <ArrowRight size={18} aria-hidden="true" />
@@ -242,7 +247,7 @@ export default function ScrollHero() {
         {!posterOnly && (
           <div data-hero-cue className="absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/70" aria-hidden="true">
             Scroll
-            <ChevronDown size={18} className="animate-bounce motion-reduce:animate-none" />
+            <ChevronDown size={18} className="scroll-cue-arrow" />
           </div>
         )}
       </div>
