@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { Mail, MapPin, Phone, Send } from 'lucide-react'
+import { Mail, MapPin, Phone, Send, User } from 'lucide-react'
 import WhatsAppIcon from '../components/WhatsAppIcon'
 import { useSEO } from '../hooks/useSEO'
 import { site, whatsappLink } from '../data/site'
@@ -50,6 +50,19 @@ export default function Contact() {
       <section className="section">
         <div className="container-x grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-14">
           <div className="space-y-6">
+            <div className="card p-6">
+              <h2 className="flex items-center gap-2 text-lg font-bold">
+                <User size={20} className="text-opal-red" aria-hidden="true" /> Contact person
+              </h2>
+              <p className="mt-3 font-display text-2xl font-bold tracking-[-0.02em] text-royal-800">{site.contactPerson.name}</p>
+              <a
+                href={`tel:${site.contactPerson.phoneLink}`}
+                className="mt-1 inline-flex min-h-[44px] items-center gap-2 text-lg font-semibold text-royal-800 hover:text-opal-red"
+              >
+                <Phone size={18} aria-hidden="true" /> {site.contactPerson.phone}
+              </a>
+            </div>
+
             <div className="card p-6">
               <h2 className="flex items-center gap-2 text-lg font-bold">
                 <MapPin size={20} className="text-opal-red" aria-hidden="true" /> Address

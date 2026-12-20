@@ -55,14 +55,26 @@ export default function Footer() {
             <MapPin size={18} className="mt-0.5 shrink-0 text-opal-yellow" aria-hidden="true" />
             <span>{site.address.en}</span>
           </p>
+          <p className="text-white/85">
+            Contact: <span className="font-semibold text-white">{site.contactPerson.name}</span>
+            <a
+              href={`tel:${site.contactPerson.phoneLink}`}
+              className="flex min-h-[44px] items-center gap-2 text-white/85 hover:text-opal-yellow"
+            >
+              <Phone size={16} aria-hidden="true" /> {site.contactPerson.phone}
+            </a>
+          </p>
           <ul className="space-y-1">
-            {site.phones.map((p, i) => (
-              <li key={p}>
-                <a href={`tel:${site.phoneLinks[i]}`} className="flex min-h-[44px] items-center gap-2 text-white/85 hover:text-opal-yellow">
-                  <Phone size={16} aria-hidden="true" /> {p}
-                </a>
-              </li>
-            ))}
+            {site.phones.map((p, i) =>
+              // The contact person's number is already shown above, so don't repeat it.
+              p === site.contactPerson.phone ? null : (
+                <li key={p}>
+                  <a href={`tel:${site.phoneLinks[i]}`} className="flex min-h-[44px] items-center gap-2 text-white/85 hover:text-opal-yellow">
+                    <Phone size={16} aria-hidden="true" /> {p}
+                  </a>
+                </li>
+              ),
+            )}
             <li>
               <a href={whatsappLink('Hello OPAL Scales, I would like to enquire.')} className="flex min-h-[44px] items-center gap-2 text-white/85 hover:text-opal-yellow" target="_blank" rel="noopener noreferrer">
                 <WhatsAppIcon size={16} /> WhatsApp

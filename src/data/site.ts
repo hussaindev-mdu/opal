@@ -20,6 +20,8 @@ export const site = {
     ta: 'தரை தளம், ஓபல் டவர்ஸ், 221/675, கோட்டை மெயின் ரோடு, செவ்வாய்ப்பேட்டை, சேலம் – 636 002',
     mapQuery: 'Opal Towers, Fort Main Road, Shevapet, Salem 636002',
   },
+  // Named contact person. Name only, no job title (none was supplied).
+  contactPerson: { name: 'M. Ravichandran', phone: '93607 33579', phoneLink: '+919360733579' },
   phones: ['93607 33579', '93608 33579'],
   phoneLinks: ['+919360733579', '+919360833579'],
   whatsapp: 'https://wa.me/919360733579',

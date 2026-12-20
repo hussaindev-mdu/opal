@@ -115,6 +115,11 @@ try {
   await nav.goto(`${BASE}contact`, { waitUntil: 'networkidle' })
   await nav.getByRole('button', { name: 'Send via WhatsApp' }).click()
   check((await nav.getByRole('alert').textContent())?.includes('name and phone'), 'contact form validates name and phone')
+  const person = nav.locator('main').getByText('M. Ravichandran').first()
+  check(await person.isVisible(), 'contact page shows the contact person name')
+  check((await nav.locator('main a[href="tel:+919360733579"]').count()) >= 2, 'contact person number is a click-to-call link')
+  const footerLink = await nav.locator('footer a[href="tel:+919360733579"]').count()
+  check(footerLink >= 1 && (await nav.locator('footer').getByText('M. Ravichandran').count()) === 1, 'footer shows the contact person with a call link')
 
   // 9. Mobile menu opens and closes.
   await nav.setViewportSize({ width: 390, height: 844 })
