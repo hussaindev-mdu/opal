@@ -48,6 +48,8 @@ export default function ScrollHero() {
   const stageRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const framesRef = useRef<(HTMLImageElement | undefined)[]>([])
+  const seqRef = useRef<Seq>(seq)
+  seqRef.current = seq
   const targetRef = useRef(0)
   const [loaded, setLoaded] = useState(0)
 
@@ -62,10 +64,22 @@ export default function ScrollHero() {
     const img = framesRef.current[j]!
     const cw = canvas.width
     const ch = canvas.height
+    ctx.clearRect(0, 0, cw, ch)
+
+    if (seqRef.current === 'mobile') {
+      // Mobile: fit to width and pin to the top so the whole scale stays above the text block.
+      // Any strip left below the frame is filled by stretching its (dark) bottom row; the scrim covers it.
+      const scale = cw / img.naturalWidth
+      const h = img.naturalHeight * scale
+      ctx.drawImage(img, 0, 0, cw, h)
+      if (h < ch) ctx.drawImage(img, 0, img.naturalHeight - 2, img.naturalWidth, 2, 0, h - 1, cw, ch - h + 1)
+      return
+    }
+
+    // Desktop: cover fit, centre-cropped.
     const scale = Math.max(cw / img.naturalWidth, ch / img.naturalHeight)
     const w = img.naturalWidth * scale
     const h = img.naturalHeight * scale
-    ctx.clearRect(0, 0, cw, ch)
     ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h)
   }, [])
 
@@ -183,7 +197,7 @@ export default function ScrollHero() {
           <img
             src={posterPath(seq)}
             alt="OPAL platform scale with its display lit"
-            className="absolute inset-0 h-full w-full object-cover object-[60%_center] md:object-center"
+            className="absolute inset-x-0 top-0 h-auto w-full md:inset-0 md:h-full md:object-cover md:object-center"
             fetchPriority="high"
           />
         ) : (
@@ -192,7 +206,7 @@ export default function ScrollHero() {
 
         {/* Scrims: left-weighted on desktop for the text column, bottom-weighted on mobile. */}
         <div className="absolute inset-0 hidden bg-gradient-to-r from-royal-900 via-royal-900/70 to-royal-900/10 md:block" aria-hidden="true" />
-        <div className="absolute inset-0 bg-gradient-to-t from-royal-900 via-royal-900/85 to-royal-900/10 md:hidden" aria-hidden="true" />
+        <div className="absolute inset-0 bg-gradient-to-t from-royal-900 from-[30%] via-royal-900/75 via-[50%] to-transparent to-[75%] md:hidden" aria-hidden="true" />
         <div className="grain pointer-events-none absolute inset-0 opacity-[0.08]" aria-hidden="true" />
 
         {loading && (
@@ -201,7 +215,7 @@ export default function ScrollHero() {
           </div>
         )}
 
-        <div className="container-x relative z-10 flex h-full flex-col justify-end pb-24 md:justify-center md:pb-0">
+        <div className="container-x relative z-10 flex h-full flex-col justify-end pb-20 md:justify-center md:pb-0">
           <div className="max-w-xl md:max-w-[44rem]">
             <p
               className="hero-fade mb-6 inline-flex items-center gap-2 rounded-full border border-opal-yellow/40 bg-opal-yellow/10 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-opal-yellow"
@@ -217,14 +231,14 @@ export default function ScrollHero() {
               Your Partner in Precision Weighing
             </p>
 
-            <div className="hero-fade mt-8 flex flex-col gap-3 sm:flex-row" style={{ animationDelay: '600ms' }}>
-              <Link to="/contact" className="btn-primary">Get a Quote</Link>
-              <Link to="/products" className="btn-ghost border-white/30 bg-transparent text-white hover:bg-white/10">
+            <div className="hero-fade mt-7 flex gap-3" style={{ animationDelay: '600ms' }}>
+              <Link to="/contact" className="btn-primary flex-1 sm:flex-none">Get a Quote</Link>
+              <Link to="/products" className="btn-ghost flex-1 border-white/30 bg-transparent px-3 text-white hover:bg-white/10 sm:flex-none sm:px-5">
                 Explore products <ArrowRight size={18} aria-hidden="true" />
               </Link>
             </div>
 
-            <ul className="mt-8 flex flex-wrap gap-2.5" aria-label="Trust markers">
+            <ul className="mt-6 flex flex-wrap gap-2 md:mt-8 md:gap-2.5" aria-label="Trust markers">
               {[
                 { icon: ShieldCheck, label: 'ISO 9001:2015' },
                 { icon: Award, label: 'Govt. approved' },
@@ -233,9 +247,9 @@ export default function ScrollHero() {
                 <li
                   key={label}
                   data-hero-chip
-                  className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.06] px-3.5 py-2 text-sm font-medium text-white/90 backdrop-blur-sm"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.06] px-2.5 py-1.5 text-xs font-medium md:gap-2 md:px-3.5 md:py-2 md:text-sm text-white/90 backdrop-blur-sm"
                 >
-                  <Icon size={16} className="text-opal-yellow" aria-hidden="true" />
+                  <Icon size={14} className="text-opal-yellow" aria-hidden="true" />
                   {label}
                 </li>
               ))}

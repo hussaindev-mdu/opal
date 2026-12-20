@@ -40,10 +40,17 @@ export default function Navbar({ overHero = false }: { overHero?: boolean }) {
     }
   }, [open])
 
+  // The mobile sheet is a sibling of <header>, not a child: a backdrop-filter on the header makes it the
+  // containing block for fixed descendants, which collapsed the sheet to the header's 64px height.
   return (
+    <>
     <header
       className={`fixed inset-x-0 top-0 z-50 text-white transition-[background-color,backdrop-filter,border-color] duration-300 ${
-        glass ? 'border-b border-white/10 bg-royal-900/80 backdrop-blur-md' : 'border-b border-transparent bg-transparent'
+        open
+          ? 'border-b border-white/10 bg-royal-900'
+          : glass
+            ? 'border-b border-white/10 bg-royal-900/80 backdrop-blur-md'
+            : 'border-b border-transparent bg-transparent'
       }`}
     >
       <div className="container-x flex h-16 items-center justify-between gap-4">
@@ -91,11 +98,12 @@ export default function Navbar({ overHero = false }: { overHero?: boolean }) {
           </button>
         </div>
       </div>
+    </header>
 
       {/* Mobile sheet menu */}
       <div
         id="mobile-menu"
-        className={`fixed inset-x-0 bottom-0 top-16 z-40 bg-royal-900 transition-[opacity,transform] duration-200 lg:hidden ${
+        className={`fixed inset-x-0 bottom-0 top-16 z-[45] overflow-y-auto bg-royal-900 transition-[opacity,transform] duration-200 lg:hidden ${
           open ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-2 opacity-0'
         }`}
         aria-hidden={!open}
@@ -126,6 +134,6 @@ export default function Navbar({ overHero = false }: { overHero?: boolean }) {
           </div>
         </nav>
       </div>
-    </header>
+    </>
   )
 }

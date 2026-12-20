@@ -126,9 +126,25 @@ try {
   await nav.goto(BASE, { waitUntil: 'networkidle' })
   await nav.getByRole('button', { name: 'Open menu' }).click()
   check(await nav.getByRole('link', { name: 'Industries' }).first().isVisible(), 'mobile sheet menu opens')
+  // Regression: the sheet must fill the viewport below the header (a backdrop-filter on the header once collapsed it to 64px).
+  await nav.waitForTimeout(350) // let the slide-in transition finish before measuring
+  const sheet = await nav.evaluate(() => {
+    const m = document.querySelector('#mobile-menu').getBoundingClientRect()
+    const probe = document.elementFromPoint(window.innerWidth / 2, window.innerHeight - 40)
+    return { top: Math.round(m.top), height: Math.round(m.height), vh: window.innerHeight, coveredBySheet: !!probe?.closest('#mobile-menu') }
+  })
+  check(sheet.height >= sheet.vh - sheet.top - 2, `mobile sheet fills the screen (height ${sheet.height}px, viewport ${sheet.vh}px)`)
+  check(sheet.coveredBySheet, 'mobile sheet covers the page behind it (no see-through)')
+  await nav.screenshot({ path: `${SHOTS}/mobile-menu-open.png` })
   await nav.keyboard.press('Escape')
   await nav.waitForTimeout(250)
   check((await nav.locator('#mobile-menu').getAttribute('aria-hidden')) === 'true', 'mobile sheet menu closes on Escape')
+  await nav.getByRole('button', { name: 'Open menu' }).click()
+  await nav.locator('#mobile-menu').getByRole('link', { name: 'Products' }).click()
+  await nav.waitForURL(/\/products$/)
+  check(nav.url().endsWith(`${BASE_PATH}products`), 'mobile menu link navigates and closes the sheet')
+  await nav.waitForTimeout(300)
+  check((await nav.locator('#mobile-menu').getAttribute('aria-hidden')) === 'true', 'mobile sheet is closed after navigating')
   await nav.close()
 } catch (err) {
   failures.push(`QA crashed: ${err.message}`)

@@ -68,3 +68,7 @@ Diagnosis of the earlier home page: flat blue fields with no depth, the same car
 - **No kickers on Home**: section headings carry themselves. Industries and "Why OPAL" are hairline lists, not repeated icon cards.
 - **Browser surfaces themed**: selection (yellow on royal), thin scrollbar, red caret.
 - **Easing**: exponential ease-out only. No bounce.
+
+## Revision 4: mobile
+- **Nav sheet**: lives outside `<header>`. A `backdrop-filter` on an ancestor becomes the containing block for `position: fixed` children, which collapsed the sheet to the header's height. Never nest fixed overlays inside a blurred bar. The header turns solid while the sheet is open.
+- **Mobile hero**: frames fit to width and pin to the top, so the whole scale stays above the copy. Desktop keeps the full-bleed crop. Buttons share one row and the trust chips are compact so the copy block stays short.
