@@ -1,147 +1,190 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { useRef } from 'react'
 import { Link } from 'react-router-dom'
+import gsap from 'gsap'
+import { useGSAP } from '@gsap/react'
 import { Award, BadgeCheck, Clock, Headset, ArrowRight, ShieldCheck, Wrench, Phone, MapPin, Mail } from 'lucide-react'
 import { useSEO } from '../hooks/useSEO'
 import { site } from '../data/site'
-import { PRODUCT_CATEGORIES, products } from '../data/products'
+import { products, type ProductCategory } from '../data/products'
 import { industries } from '../data/industries'
+import ScrollHero from '../components/ScrollHero'
 import Reveal from '../components/Reveal'
 import SectionHeading from '../components/SectionHeading'
 import CtaBand from '../components/CtaBand'
+import ProductImage from '../components/ProductImage'
 
-// The 3D canvas is lazy-loaded so three.js only downloads when the hero is actually shown.
-const HeroCanvas = lazy(() => import('../components/Hero3D'))
-
-const trustIcons = [Clock, Award, ShieldCheck, BadgeCheck]
-
-const categoryBlurb: Record<string, string> = {
+const categoryBlurb: Record<ProductCategory, string> = {
   Precision: 'Jewellery and laboratory balances with stable, draft-shielded readings.',
   Commercial: 'Table top and heavy-duty counter scales for shops and markets.',
   Industrial: 'Bench, platform, ramp and weighbridge scales for workshops and yards.',
   Allied: 'Currency counting, billing and sealing machines for the counter and packing table.',
 }
 
-/** Static poster used on mobile, low-end devices and when motion is reduced. */
-function HeroPoster() {
+const productBySlug = (slug: string) => products.find((p) => p.slug === slug)!
+
+/** Animated stats strip. Numbers are only the client's: 31 years and 1-year warranty count up; ISO and Govt are shown as text. */
+function StatsStrip() {
+  const ref = useRef<HTMLElement>(null)
+  useGSAP(
+    () => {
+      const counters = gsap.utils.toArray<HTMLElement>('[data-count]', ref.current)
+      counters.forEach((el) => {
+        const target = Number(el.dataset.count)
+        const obj = { v: 0 }
+        gsap.to(obj, {
+          v: target,
+          duration: 1.6,
+          ease: 'power2.out',
+          scrollTrigger: { trigger: el, start: 'top 85%', once: true },
+          onUpdate: () => {
+            el.textContent = String(Math.round(obj.v))
+          },
+        })
+      })
+      gsap.from('[data-stat]', {
+        opacity: 0,
+        y: 16,
+        duration: 0.6,
+        stagger: 0.08,
+        ease: 'power2.out',
+        scrollTrigger: { trigger: ref.current, start: 'top 85%', once: true },
+      })
+    },
+    { scope: ref },
+  )
+
+  const stats = [
+    { icon: Clock, value: '31', suffix: ' years', label: 'in service', count: 31 },
+    { icon: Award, value: 'ISO 9001:2015', suffix: '', label: 'certified company' },
+    { icon: ShieldCheck, value: 'Govt.', suffix: ' approved', label: 'Legal Metrology' },
+    { icon: BadgeCheck, value: '1', suffix: '-year', label: 'warranty', count: 1 },
+  ]
+
   return (
-    <div className="relative flex h-full min-h-[300px] w-full items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-royal-700 to-royal-900">
-      <div className="absolute inset-0 opacity-[0.07] [background-image:linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] [background-size:24px_24px]" aria-hidden="true" />
-      <div className="relative w-64 rounded-xl border border-white/10 bg-royal-900/80 p-5 text-center shadow-lift">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/60">Platform scale · display</p>
-        <p className="mt-3 font-mono text-5xl font-bold text-[#5dff96]">12.50</p>
-        <p className="font-mono text-sm text-[#2bd66b]">kg</p>
-        <div className="mt-4 h-1.5 w-full rounded-full bg-white/10">
-          <div className="h-full w-3/4 rounded-full bg-opal-yellow" />
-        </div>
+    <section ref={ref} aria-label="Key facts" className="relative overflow-hidden bg-royal-900 text-white">
+      <div className="grain pointer-events-none absolute inset-0 opacity-[0.06]" aria-hidden="true" />
+      <div className="container-x relative grid grid-cols-2 divide-x divide-y divide-white/10 border-y border-white/10 lg:grid-cols-4 lg:divide-y-0">
+        {stats.map((s) => {
+          const Icon = s.icon
+          return (
+            <div key={s.label} data-stat className="flex flex-col gap-3 px-4 py-8 md:px-8 md:py-10">
+              <Icon size={18} className="text-opal-yellow" aria-hidden="true" />
+              <p className="font-display text-3xl font-bold tracking-[-0.02em] md:text-4xl">
+                {s.count !== undefined ? (
+                  <>
+                    <span data-count={s.count}>{s.count}</span>
+                    {s.suffix}
+                  </>
+                ) : (
+                  <>
+                    {s.value}
+                    {s.suffix}
+                  </>
+                )}
+              </p>
+              <p className="text-sm text-white/65">{s.label}</p>
+            </div>
+          )
+        })}
       </div>
-    </div>
+    </section>
   )
 }
 
-function useHeroMode() {
-  const [mode, setMode] = useState<'poster' | 'canvas'>('poster')
-  useEffect(() => {
-    const wide = window.matchMedia('(min-width: 1024px)').matches
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const lowEnd = (navigator.hardwareConcurrency ?? 8) <= 4
-    setMode(wide && !reduce && !lowEnd ? 'canvas' : 'poster')
-  }, [])
-  return mode
+/** Bento product grid: large tiles for Weighbridges and Platform Scales, then the four families. */
+function ProductBento() {
+  const weighbridge = productBySlug('concrete-weighbridges')
+  const platform = productBySlug('platform-scales')
+  const tile = 'group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] p-6 transition-[transform,border-color,background-color] duration-300 hover:-translate-y-1 hover:border-white/25 hover:bg-white/[0.06] motion-reduce:transform-none'
+
+  return (
+    <section className="relative overflow-hidden bg-royal-900 py-20 text-white md:py-28">
+      <div className="grain pointer-events-none absolute inset-0 opacity-[0.06]" aria-hidden="true" />
+      <div className="container-x relative">
+        <Reveal>
+          <p className="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-opal-yellow">Our range</p>
+          <h2 className="max-w-3xl font-display text-4xl font-bold leading-[1.05] tracking-[-0.03em] md:text-6xl">
+            Ten products, four families.
+          </h2>
+          <p className="mt-5 max-w-2xl text-lg text-white/70">
+            From a jewellery balance on the counter to a concrete weighbridge at the gate, every OPAL product is chosen for the job it does.
+          </p>
+        </Reveal>
+
+        <div className="mt-12 grid gap-4 md:grid-cols-3 md:grid-rows-[auto_auto_auto]">
+          <Reveal className="md:col-span-2 md:row-span-2">
+            <Link to={`/products/${weighbridge.slug}`} className={`${tile} min-h-[340px] md:min-h-[520px]`}>
+              <div className="absolute inset-0 bg-gradient-to-br from-royal-700/40 to-transparent" aria-hidden="true" />
+              <ProductImage src={weighbridge.image} alt={`${weighbridge.name} product photo`} className="absolute inset-x-6 top-6 h-[60%] w-[calc(100%-3rem)] opacity-90 transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transform-none" />
+              <div className="relative mt-auto">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/60">{weighbridge.category}</p>
+                <h3 className="mt-2 font-display text-3xl font-bold tracking-[-0.02em] md:text-4xl">{weighbridge.name}</h3>
+                <p className="mt-2 max-w-md text-white/70">{weighbridge.short}</p>
+                <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-opal-yellow">
+                  View details <ArrowRight size={16} aria-hidden="true" />
+                </span>
+              </div>
+            </Link>
+          </Reveal>
+
+          <Reveal delay={0.05}>
+            <Link to={`/products/${platform.slug}`} className={`${tile} min-h-[240px]`}>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/60">{platform.category}</p>
+                <h3 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em]">{platform.name}</h3>
+                <p className="mt-2 text-sm text-white/70">{platform.short}</p>
+              </div>
+              <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-opal-yellow">
+                View details <ArrowRight size={16} aria-hidden="true" />
+              </span>
+            </Link>
+          </Reveal>
+
+          <Reveal delay={0.1}>
+            <Link to={`/products?filter=Precision`} className={`${tile} min-h-[240px]`}>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/60">
+                  {products.filter((p) => p.category === 'Precision').length} products
+                </p>
+                <h3 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em]">Precision</h3>
+                <p className="mt-2 text-sm text-white/70">{categoryBlurb.Precision}</p>
+              </div>
+              <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-opal-yellow">
+                Browse Precision <ArrowRight size={16} aria-hidden="true" />
+              </span>
+            </Link>
+          </Reveal>
+
+          {(['Commercial', 'Industrial', 'Allied'] as ProductCategory[]).map((cat, i) => (
+            <Reveal key={cat} delay={0.12 + i * 0.04}>
+              <Link to={`/products?filter=${cat}`} className={`${tile} min-h-[220px]`}>
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/60">
+                    {products.filter((p) => p.category === cat).length} products
+                  </p>
+                  <h3 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em]">{cat}</h3>
+                  <p className="mt-2 text-sm text-white/70">{categoryBlurb[cat]}</p>
+                </div>
+                <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-opal-yellow">
+                  Browse {cat} <ArrowRight size={16} aria-hidden="true" />
+                </span>
+              </Link>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
 }
 
 export default function Home() {
   useSEO('Precision Weighing Scales', 'OPAL Scales by Wellworth Electronics, Salem. Jewellery, table top, bench, platform, floor ramp and weighbridge scales. 31 years in service, ISO 9001:2015 certified.')
-  const heroMode = useHeroMode()
 
   return (
     <>
-      {/* HERO */}
-      <section className="relative overflow-hidden bg-royal-800 text-white">
-        <div className="absolute inset-0 opacity-[0.06] [background-image:radial-gradient(#fff_1px,transparent_1px)] [background-size:22px_22px]" aria-hidden="true" />
-        <div className="container-x relative grid items-center gap-10 py-14 md:py-20 lg:grid-cols-2 lg:gap-6">
-          <div className="animate-[rise_500ms_ease-out_both] motion-reduce:animate-none">
-            <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-opal-yellow px-3 py-1 text-xs font-bold uppercase tracking-[0.12em] text-royal-900">
-              31 years in service · Salem
-            </p>
-            <h1 className="font-display text-4xl font-extrabold leading-[1.05] text-white md:text-6xl">
-              {site.tagline}
-            </h1>
-            <p className="mt-5 max-w-xl text-lg text-white/85 md:text-xl">{site.secondaryLine}.</p>
-            <p className="mt-3 max-w-xl text-base text-white/70">
-              Scales and weighing systems for retail trade, industrial use, logistics and laboratories. Government approved and backed by a 1-year warranty.
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link to="/contact" className="btn-primary">Get a Quote</Link>
-              <Link to="/products" className="btn-ghost border-white/30 bg-transparent text-white hover:bg-white/10">
-                Explore products <ArrowRight size={18} aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
-
-          <div className="relative h-[340px] w-full md:h-[460px] lg:h-[520px]">
-            {heroMode === 'canvas' ? (
-              <Suspense fallback={<HeroPoster />}>
-                <div className="h-full w-full">
-                  <HeroCanvas />
-                </div>
-              </Suspense>
-            ) : (
-              <HeroPoster />
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* TRUST STRIP */}
-      <section aria-label="Trust markers" className="border-b border-opal-line bg-white">
-        <div className="container-x grid grid-cols-2 gap-6 py-8 lg:grid-cols-4">
-          {site.trust.map((t, i) => {
-            const Icon = trustIcons[i]
-            return (
-              <div key={t.label} className="flex items-center gap-3">
-                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-opal-yellow text-royal-900">
-                  <Icon size={20} aria-hidden="true" />
-                </span>
-                <div>
-                  <p className="font-display text-lg font-bold text-royal-800">{t.label}</p>
-                  <p className="text-sm text-opal-muted">{t.detail}</p>
-                </div>
-              </div>
-            )
-          })}
-        </div>
-      </section>
-
-      {/* PRODUCT CATEGORIES */}
-      <section className="section">
-        <div className="container-x">
-          <Reveal>
-            <SectionHeading eyebrow="Our range" title="Ten products, four families">
-              From a jewellery balance on the counter to a concrete weighbridge at the gate, every OPAL product is chosen for the job it does.
-            </SectionHeading>
-          </Reveal>
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {PRODUCT_CATEGORIES.map((cat, i) => {
-              const count = products.filter((p) => p.category === cat).length
-              return (
-                <Reveal key={cat} delay={i * 0.05}>
-                  <Link
-                    to={`/products?filter=${cat}`}
-                    className="card group flex h-full flex-col gap-3 p-6 transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-lift motion-reduce:transform-none"
-                  >
-                    <span className="text-xs font-semibold uppercase tracking-[0.12em] text-royal-600">{count} {count === 1 ? 'product' : 'products'}</span>
-                    <h3 className="text-xl font-bold">{cat}</h3>
-                    <p className="text-sm leading-relaxed text-opal-muted">{categoryBlurb[cat]}</p>
-                    <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-sm font-semibold text-royal-800 group-hover:text-opal-red">
-                      Browse {cat} <ArrowRight size={16} aria-hidden="true" />
-                    </span>
-                  </Link>
-                </Reveal>
-              )
-            })}
-          </div>
-        </div>
-      </section>
+      <ScrollHero />
+      <StatsStrip />
+      <ProductBento />
 
       {/* INDUSTRIES */}
       <section className="section bg-white">
@@ -154,7 +197,7 @@ export default function Home() {
               <Reveal key={ind.slug} delay={i * 0.05}>
                 <Link
                   to={`/industries#${ind.slug}`}
-                  className="flex h-full flex-col gap-3 rounded-xl border border-opal-line p-6 transition-colors duration-200 hover:border-royal-400 hover:bg-royal-50"
+                  className="flex h-full flex-col gap-3 rounded-2xl border border-opal-line p-6 transition-colors duration-200 hover:border-royal-400 hover:bg-royal-50"
                 >
                   <h3 className="text-lg font-bold">{ind.name}</h3>
                   <p className="text-sm leading-relaxed text-opal-muted">{ind.blurb}</p>
@@ -197,9 +240,7 @@ export default function Home() {
             <Reveal delay={0.15} className="card p-8">
               <Headset className="text-royal-800" size={30} aria-hidden="true" />
               <h3 className="mt-4 text-lg font-bold">Quality service support</h3>
-              <p className="mt-2 max-w-xl text-sm text-opal-muted">
-                Installation, calibration and verification support from a team that knows the equipment it sells.
-              </p>
+              <p className="mt-2 text-sm text-opal-muted">Installation, calibration and verification support from a team that knows the equipment it sells.</p>
             </Reveal>
           </div>
         </div>

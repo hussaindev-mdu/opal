@@ -13,9 +13,19 @@ const links = [
   { to: '/contact', label: 'Contact' },
 ]
 
-export default function Navbar() {
+export default function Navbar({ overHero = false }: { overHero?: boolean }) {
   const [open, setOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
   const { pathname } = useLocation()
+
+  // Transparent over the hero, then a blurred glass bar once the page scrolls.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+  const glass = !overHero || scrolled
 
   // Close the mobile sheet on route change and on Escape.
   useEffect(() => setOpen(false), [pathname])
@@ -31,7 +41,11 @@ export default function Navbar() {
   }, [open])
 
   return (
-    <header className="sticky top-0 z-50 bg-royal-800 text-white shadow-[0_1px_0_rgba(255,255,255,0.08)]">
+    <header
+      className={`fixed inset-x-0 top-0 z-50 text-white transition-[background-color,backdrop-filter,border-color] duration-300 ${
+        glass ? 'border-b border-white/10 bg-royal-900/80 backdrop-blur-md' : 'border-b border-transparent bg-transparent'
+      }`}
+    >
       <div className="container-x flex h-16 items-center justify-between gap-4">
         <Link to="/" className="flex min-h-[44px] items-center" aria-label="OPAL Scales home">
           <Logo />

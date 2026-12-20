@@ -7,23 +7,22 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "qa": "node scripts/qa.mjs"
+    "qa": "node scripts/qa.mjs",
+    "hero-qa": "node scripts/hero-qa.mjs"
   },
   "dependencies": {
-    "@react-three/drei": "9.122.0",
-    "@react-three/fiber": "8.18.0",
+    "@gsap/react": "^2.1.2",
     "framer-motion": "11.18.2",
+    "gsap": "^3.12.5",
     "lucide-react": "0.468.0",
     "react": "18.3.1",
     "react-dom": "18.3.1",
-    "react-router-dom": "6.30.1",
-    "three": "0.169.0"
+    "react-router-dom": "6.30.1"
   },
   "devDependencies": {
     "@types/node": "^20.17.9",
     "@types/react": "18.3.12",
     "@types/react-dom": "18.3.1",
-    "@types/three": "0.169.0",
     "@vitejs/plugin-react": "4.3.4",
     "autoprefixer": "10.4.20",
     "playwright": "1.49.1",

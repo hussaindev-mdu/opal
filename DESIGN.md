@@ -48,3 +48,15 @@ Rules: red is never used for decoration. Yellow and gold appear only as badges o
 
 ## Imagery
 - Product photos are placeholders until the client supplies real photos. Each sits in `/public/images/products/`. A neutral placeholder panel shows if a file is missing.
+
+## Revision 2: cinematic home
+Diagnosis of the earlier home page: flat blue fields with no depth, the same card treatment on every section, a 3D hero that read as a toy, and a nav that never changed. Decisions:
+
+- **Hero**: full-bleed scroll-scrubbed frame sequence (GSAP ScrollTrigger, pinned 250vh stage). Desktop copy sits in a left column, mobile copy in the bottom 40% over a gradient scrim. Headline visible on load (not hidden until scroll, so it paints for LCP). Trust chips slide in over the final 30% of scroll as the display lights up.
+- **Nav**: transparent over the hero on `/`, a blurred glass bar after 24px of scroll. Logo reduced to the mark and wordmark (the letter-spaced sub-label is gone).
+- **Dark sections**: royal-900 with a film-grain overlay (inline SVG noise) and 1px white/10 hairlines. No flat empty blue fields.
+- **Type**: display headings at 60–84px with -0.035em tracking. Eyebrows are sentence-case yellow labels rather than spaced caps.
+- **Product grid**: bento. Large tiles for Concrete Weighbridges and Platform Scales, then the four families.
+- **Stats**: 31 years and 1-year warranty count up on scroll. ISO and Govt. approved are shown as text, not numbers.
+- **Motion**: every scroll and reveal effect is disabled under prefers-reduced-motion. Reduced motion, Save-Data and 2g connections get the poster image.
+- **Frames**: the source sets are 96 JPEG frames each (desktop 1280×720, mobile 1080×1920), in `public/hero/`. WebP was not possible without an encoder on this machine.

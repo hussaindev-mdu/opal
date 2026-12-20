@@ -1,9 +1,15 @@
 import type { ReactNode } from 'react'
+import { useLocation } from 'react-router-dom'
 import Navbar from './Navbar'
 import Footer from './Footer'
 import WhatsAppFab from './WhatsAppFab'
 
 export default function Layout({ children }: { children: ReactNode }) {
+  // The home page opens with a full-bleed hero, so the nav floats over it.
+  // Other pages get the nav's height as top padding instead.
+  const { pathname } = useLocation()
+  const overHero = pathname === '/'
+
   return (
     <div className="flex min-h-dvh flex-col overflow-x-hidden">
       <a
@@ -12,8 +18,8 @@ export default function Layout({ children }: { children: ReactNode }) {
       >
         Skip to content
       </a>
-      <Navbar />
-      <main id="main" className="flex-1">
+      <Navbar overHero={overHero} />
+      <main id="main" className={`flex-1 ${overHero ? '' : 'pt-16'}`}>
         {children}
       </main>
       <Footer />
